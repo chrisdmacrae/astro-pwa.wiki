@@ -142,18 +142,18 @@ export const toggleTheme = () => {
 }
 ```
 
+Then, we'll use it to our `AppLayout` in client-side JS to handle setting up toggles for the theme:
+
 ```
 ---
 import SPA from 'astro-pwa/SPA.astro'
 import { getPageRoutesFromGlob } from 'astro-pwa'
-import { appStore } from '../stores/app'
 
 export interface Props {
   title: string
 }
 
 const { title } = Astro.props
-const { theme } = useStore(appStore)
 const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
 ---
 <html>
@@ -186,14 +186,11 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
     </style>
   </head>
   <body class={theme}>
-    <SPA routes={routes} stores={[appStore]} output="server">
+    <SPA routes={routes}>
       <slot />
 
       <script>
-        import { useStore } from 'astro-pwa'
-        import { appStore, toggleTheme } from '../stores/app'
-
-        useStore(appStore)
+        import { toggleTheme } from '../stores/app'
 
         const toggleElements = document.querySelectorAll('[data-theme-toggle]')
         toggleElements.forEach(el => {
