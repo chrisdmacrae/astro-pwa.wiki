@@ -56,7 +56,7 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
 </html>
 ```
 
-> Ensure you set `output` to `server` on the `SPA` component!
+> Ensure you set `output` to `server` on the `SPA` component! This enables persistence on the server.
 
 Next, create a home for your app `src/pages/app/index.astro`, importing `AppLayout` from `'src/layouts/AppLayout.astro`:
 
@@ -193,6 +193,8 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
   </body>
 </html>
 ```
+
+> Make sure you add `stores={[appStore]}` to the `SPA` component! This ensures that server data is sent to the client.
 
 Then, we'll use it to our `AppLayout` in client-side JS to handle setting up toggles for the theme:
 
