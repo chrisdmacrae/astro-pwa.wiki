@@ -39,11 +39,23 @@ Then create a layout for your PWA at `src/layouts/AppLayout.astro:
 import SPA from 'astro-pwa/SPA.astro'
 import { getPageRoutesFromGlob } from 'astro-pwa'
 
+export interface Props {
+  title: string
+}
+
+const { title } = Astro.props
 const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
 ---
-<SPA routes={routes} output="server">
-  <slot />
-</SPA>
+<html>
+  <head>
+    <title>{title}</title>
+  </head>
+  <body>
+    <SPA routes={routes} output="server">
+      <slot />
+    </SPA>
+  </body>
+</html>
 ```
 
 > Ensure you set `output` to `server` on the `SPA` component!
@@ -73,37 +85,186 @@ To start, let's add the CSS to support this to our `AppLayout`:
 import SPA from 'astro-pwa/SPA.astro'
 import { getPageRoutesFromGlob } from 'astro-pwa'
 
+export interface Props {
+  title: string
+}
+
+const { title } = Astro.props
 const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
 ---
-<SPA routes={routes}>
-  <slot />
-</SPA>
+<html>
+  <head>
+    <title>{title}</title>
+    <style is:global>
+      @media (prefers-color-scheme: light) {
+        body {
+          background-color: white;
+          text-color: black;
+        }
+      }
 
-<style is:global>
-  @media (prefers-color-scheme: light) {
-    body {
-      background-color: white;
-      text-color: black;
-    }
-  }
+      @media (prefers-color-scheme: dark) {
+        body {
+         background-color: black;
+         text-color: white;
+        }
+      }
 
-  @media (prefers-color-scheme: dark) {
-    body {
-      background-color: black;
-      text-color: white;
-    }
-  }
+      body.light {
+        background-color: white;
+        text-color: black;
+      }
 
-  body.light {
-    background-color: white;
-    text-color: black;
-  }
-
-  body.dark {
-    background-color: black;
-    text-color: white;
-  }
-</style>
+      body.dark {
+        background-color: black;
+        text-color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <SPA routes={routes} output="server">
+      <slot />
+    </SPA>
+  </body>
+</html>
 ```
 
-Next, we'll create a [store](https://github.com/chrisdmacrae/astro-pwa/wiki/stores)
+Next, we'll create a [store](https://github.com/chrisdmacrae/astro-pwa/wiki/stores) at `src/stores/app.js`:
+
+```
+export const appStore = createStore('app', { theme: 'system' })
+
+export const getTheme = () => {
+  appStore.get().theme
+}
+
+export const toggleTheme = () => {
+  const currentTheme = appStore.get().theme
+  const isSystemDark = window && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+  const isDark = theme === 'dark' || isSystemDark
+  const newTheme = appStore.setKey('theme', isDark ? 'dark' : 'light')
+
+  if (window && window.document) {
+    const body = window.document.querySelector('body')
+
+    body.classList.add(newTheme)
+    body.classList.remove(currentTheme)
+  }
+
+  return newTheme
+}
+```
+
+Then we'll use it on the server to set the theme on the `body` element:
+
+```
+---
+import SPA from 'astro-pwa/SPA.astro'
+import { getPageRoutesFromGlob } from 'astro-pwa'
+import { getTheme } from '../stores/app'
+
+export interface Props {
+  title: string
+}
+
+const { title } = Astro.props
+const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
+---
+<html>
+  <head>
+    <title>{title}</title>
+    <style is:global>
+      @media (prefers-color-scheme: light) {
+        body {
+          background-color: white;
+          text-color: black;
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body {
+         background-color: black;
+         text-color: white;
+        }
+      }
+
+      body.light {
+        background-color: white;
+        text-color: black;
+      }
+
+      body.dark {
+        background-color: black;
+        text-color: white;
+      }
+    </style>
+  </head>
+  <body class={getTheme}>
+    <SPA routes={routes} output="server">
+      <slot />
+    </SPA>
+  </body>
+</html>
+```
+
+Then, we'll use it to our `AppLayout` in client-side JS to handle setting up toggles for the theme:
+
+```
+---
+import SPA from 'astro-pwa/SPA.astro'
+import { getPageRoutesFromGlob } from 'astro-pwa'
+import { getTheme } from '../stores/app'
+
+export interface Props {
+  title: string
+}
+
+const { title } = Astro.props
+const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
+---
+<html>
+  <head>
+    <title>{title}</title>
+    <style is:global>
+      @media (prefers-color-scheme: light) {
+        body {
+          background-color: white;
+          text-color: black;
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body {
+         background-color: black;
+         text-color: white;
+        }
+      }
+
+      body.light {
+        background-color: white;
+        text-color: black;
+      }
+
+      body.dark {
+        background-color: black;
+        text-color: white;
+      }
+    </style>
+  </head>
+  <body class={getTheme}>
+    <SPA routes={routes} output="server">
+      <slot />
+
+      <script>
+        import { appStore, toggleTheme } from '../stores/app'
+
+        const toggleElements = document.querySelectorAll('[data-theme-toggle]')
+  
+        toggleElements.forEach(el => {
+          el.addEventListener('click', () => toggleTheme())
+        })
+      </script>
+    </SPA>
+  </body>
+</html>
+```
