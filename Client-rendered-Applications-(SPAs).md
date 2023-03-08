@@ -102,4 +102,4 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
 </style>
 ```
 
-Next, we'll create a [store](
+Next, we'll create a [store](https://github.com/chrisdmacrae/astro-pwa/wiki/stores)
