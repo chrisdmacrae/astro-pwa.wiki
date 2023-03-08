@@ -12,8 +12,6 @@ Astro PWA gives you all of this for free, in an extremely simple and small API.
 
 ## Getting started
 
-## Getting started
-
 Install the integration:
 
 ```
@@ -268,3 +266,7 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
   </body>
 </html>
 ```
+
+## Using client-side frameworks
+
+A tutorial for using each client side framework is coming soon!
