@@ -246,7 +246,10 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
       <slot />
 
       <script>
-        import { toggleTheme } from '../stores/app'
+        import { useStore } from 'astro-pwa'
+        import { appStore, toggleTheme } from '../stores/app'
+
+        useStore(appStore)
 
         const toggleElements = document.querySelectorAll('[data-theme-toggle]')
         toggleElements.forEach(el => {
