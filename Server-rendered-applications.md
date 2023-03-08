@@ -35,14 +35,14 @@ Then create a layout for your PWA at `src/layouts/AppLayout.astro:
 ```
 ---
 import SPA from 'astro-pwa/SPA.astro'
-import { getPageRoutesFromGlob } from 'astro-pwa'
+import { createPageRoutesFromGlob } from 'astro-pwa'
 
 export interface Props {
   title: string
 }
 
 const { title } = Astro.props
-const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
+const routes = await createPageRoutesFromGlob(Astro.glob('../pages/app/**/*.astro'))
 ---
 <html>
   <head>
@@ -62,7 +62,7 @@ Next, create a home for your app `src/pages/app/index.astro`, importing `AppLayo
 
 ```
 ---
-import AppLayout from '../layouts/AppLayout.astro'
+import AppLayout from '../../layouts/AppLayout.astro'
 ---
 <AppLayout>
   <h1>Hello world</h1>
@@ -81,14 +81,14 @@ To start, let's add the CSS to support this to our `AppLayout`:
 ```
 ---
 import SPA from 'astro-pwa/SPA.astro'
-import { getPageRoutesFromGlob } from 'astro-pwa'
+import { createPageRoutesFromGlob } from 'astro-pwa'
 
 export interface Props {
   title: string
 }
 
 const { title } = Astro.props
-const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
+const routes = await createPageRoutesFromGlob(Astro.glob('../pages/app/**/*.astro'))
 ---
 <html>
   <head>
@@ -153,7 +153,7 @@ Then we'll use it on the server to set the theme on the `body` element:
 ```
 ---
 import SPA from 'astro-pwa/SPA.astro'
-import { useStore, getPageRoutesFromGlob } from 'astro-pwa'
+import { useStore, createPageRoutesFromGlob } from 'astro-pwa'
 import { appStore } from '../stores/app'
 
 export interface Props {
@@ -162,7 +162,7 @@ export interface Props {
 
 const { title } = Astro.props
 const { theme } = useStore(appStore)
-const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
+const routes = await createPageRoutesFromGlob(Astro.glob('../pages/app/**/*.astro'))
 ---
 <html>
   <head>
@@ -201,7 +201,7 @@ Then, we'll use it to our `AppLayout` in client-side JS to handle setting up tog
 ```
 ---
 import SPA from 'astro-pwa/SPA.astro'
-import { getPageRoutesFromGlob } from 'astro-pwa'
+import { useStore, createPageRoutesFromGlob } from 'astro-pwa'
 import { appStore } from '../stores/app'
 
 export interface Props {
@@ -210,7 +210,7 @@ export interface Props {
 
 const { title } = Astro.props
 const { theme } = useStore(appStore)
-const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
+const routes = await createPageRoutesFromGlob(Astro.glob('../pages/app/**/*.astro'))
 ---
 <html>
   <head>
