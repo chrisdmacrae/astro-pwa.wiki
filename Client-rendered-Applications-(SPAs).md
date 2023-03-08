@@ -123,6 +123,8 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
 </html>
 ```
 
+Next, we'll create a [store](https://github.com/chrisdmacrae/astro-pwa/wiki/stores) at `src/stores/app.js` to track the state of the toggle:
+
 ```
 export const appStore = createStore('app', { theme: 'system' })
 
