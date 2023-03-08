@@ -132,10 +132,6 @@ Next, we'll create a [store](https://github.com/chrisdmacrae/astro-pwa/wiki/stor
 ```
 export const appStore = createStore('app', { theme: 'system' })
 
-export const getTheme = () => {
-  appStore.get().theme
-}
-
 export const toggleTheme = () => {
   const currentTheme = appStore.get().theme
   const isSystemDark = window && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -145,8 +141,7 @@ export const toggleTheme = () => {
   if (window && window.document) {
     const body = window.document.querySelector('body')
 
-    body.classList.add(newTheme)
-    body.classList.remove(currentTheme)
+    body.classList.toggle('dark')
   }
 
   return newTheme
@@ -158,35 +153,22 @@ Then we'll use it on the server to set the theme on the `body` element:
 ```
 ---
 import SPA from 'astro-pwa/SPA.astro'
-import { getPageRoutesFromGlob } from 'astro-pwa'
-import { getTheme } from '../stores/app'
+import { useStore, getPageRoutesFromGlob } from 'astro-pwa'
+import { appStore } from '../stores/app'
 
 export interface Props {
   title: string
 }
 
 const { title } = Astro.props
+const { theme } = useStore(appStore)
 const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
 ---
 <html>
   <head>
     <title>{title}</title>
     <style is:global>
-      @media (prefers-color-scheme: light) {
-        body {
-          background-color: white;
-          text-color: black;
-        }
-      }
-
-      @media (prefers-color-scheme: dark) {
-        body {
-         background-color: black;
-         text-color: white;
-        }
-      }
-
-      body.light {
+      body {
         background-color: white;
         text-color: black;
       }
@@ -195,10 +177,17 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
         background-color: black;
         text-color: white;
       }
+
+      @media (prefers-color-scheme: dark) {
+        body {
+         background-color: black;
+         text-color: white;
+        }
+      }
     </style>
   </head>
-  <body class={getTheme}>
-    <SPA routes={routes} output="server">
+  <body class={theme}>
+    <SPA routes={routes} stores={[appStore]} output="server">
       <slot />
     </SPA>
   </body>
@@ -211,13 +200,14 @@ Then, we'll use it to our `AppLayout` in client-side JS to handle setting up tog
 ---
 import SPA from 'astro-pwa/SPA.astro'
 import { getPageRoutesFromGlob } from 'astro-pwa'
-import { getTheme } from '../stores/app'
+import { appStore } from '../stores/app'
 
 export interface Props {
   title: string
 }
 
 const { title } = Astro.props
+const { theme } = useStore(appStore)
 const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
 ---
 <html>
@@ -249,15 +239,14 @@ const routes = await getPageRoutesFromGlob('../pages/app/**/*.astro')
       }
     </style>
   </head>
-  <body class={getTheme}>
-    <SPA routes={routes} output="server">
+  <body class={theme}>
+    <SPA routes={routes} stores={[appStore]} output="server">
       <slot />
 
       <script>
-        import { appStore, toggleTheme } from '../stores/app'
+        import { toggleTheme } from '../stores/app'
 
         const toggleElements = document.querySelectorAll('[data-theme-toggle]')
-  
         toggleElements.forEach(el => {
           el.addEventListener('click', () => toggleTheme())
         })
